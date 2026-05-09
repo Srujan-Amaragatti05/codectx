@@ -1,0 +1,4 @@
+[build]
+  base    = "docs"
+  command = "npm install --legacy-peer-deps && npm run build"
+  publish = "docs/dist"
