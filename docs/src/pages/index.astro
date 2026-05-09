@@ -1,0 +1,1037 @@
+---
+// codectx landing page — codectx.granth.tech
+// Single page, dark terminal aesthetic, animated hero terminal demo
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>codectx — Codebase context compiler for AI agents</title>
+    <meta
+      name="description"
+      content="codectx compiles your repository into a structured CONTEXT.md optimized for LLMs — ranking files by importance, compressing via AST analysis, enforcing a token budget."
+    />
+    <meta property="og:title" content="codectx — Codebase context compiler for AI agents" />
+    <meta
+      property="og:description"
+      content="Rank files by dependency graph centrality. Compress to token budget. Feed LLMs signal, not noise."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0a0e13" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ── Reset & base ─────────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg:        #0a0e13;
+        --bg2:       #0f1520;
+        --bg3:       #151e2b;
+        --border:    #1e2d40;
+        --border2:   #243347;
+        --text:      #c9d6e3;
+        --text-dim:  #5a7a99;
+        --text-faint:#2d4560;
+        --green:     #3ddc84;
+        --green-dim: #1a5c38;
+        --amber:     #f5a623;
+        --blue:      #4ea8de;
+        --red:       #e05c5c;
+        --mono:      'DM Mono', 'Fira Code', monospace;
+        --sans:      'Barlow', system-ui, sans-serif;
+      }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Nav ─────────────────────────────────────────────────────── */
+      nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+        height: 52px;
+        background: rgba(10, 14, 19, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-logo {
+        font-family: var(--mono);
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--green);
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+
+      .nav-logo span { color: var(--text-dim); font-weight: 300; }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+
+      .nav-links a {
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        text-decoration: none;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        transition: color 0.15s;
+      }
+
+      .nav-links a:hover { color: var(--text); }
+
+      /* ── Hero ────────────────────────────────────────────────────── */
+      .hero {
+        padding: 120px 2rem 80px;
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .hero-eyebrow {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--green);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+        opacity: 0;
+        animation: fade-up 0.5s ease 0.1s forwards;
+      }
+
+      .hero h1 {
+        font-family: var(--sans);
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        color: #e8f0f8;
+        margin-bottom: 1.25rem;
+        opacity: 0;
+        animation: fade-up 0.5s ease 0.2s forwards;
+      }
+
+      .hero h1 em {
+        font-style: normal;
+        color: var(--green);
+      }
+
+      .hero-sub {
+        font-size: 1.1rem;
+        color: var(--text-dim);
+        max-width: 540px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.7;
+        opacity: 0;
+        animation: fade-up 0.5s ease 0.3s forwards;
+      }
+
+      .install-block {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.6rem 1.2rem;
+        font-family: var(--mono);
+        font-size: 0.95rem;
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+        position: relative;
+        opacity: 0;
+        animation: fade-up 0.5s ease 0.4s forwards;
+      }
+
+      .install-block:hover {
+        border-color: var(--border2);
+        background: var(--bg3);
+      }
+
+      .install-block .prompt { color: var(--text-faint); user-select: none; }
+      .install-block .cmd    { color: var(--green); }
+      .install-block .pkg    { color: var(--blue); }
+
+      .copy-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-dim);
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        font-family: var(--mono);
+        transition: color 0.15s;
+      }
+      .copy-btn:hover { color: var(--green); }
+      .copy-btn.copied { color: var(--green); }
+
+      .install-alt {
+        margin-top: 0.6rem;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        color: var(--text-faint);
+        opacity: 0;
+        animation: fade-up 0.5s ease 0.5s forwards;
+      }
+
+      /* ── Terminal window ─────────────────────────────────────────── */
+      .terminal-wrap {
+        max-width: 820px;
+        margin: 3.5rem auto 0;
+        opacity: 0;
+        animation: fade-up 0.6s ease 0.6s forwards;
+      }
+
+      .terminal {
+        background: #080c10;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03);
+      }
+
+      .term-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1rem;
+        background: #0c1118;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dot { width: 12px; height: 12px; border-radius: 50%; }
+      .dot-red    { background: #ff5f57; }
+      .dot-yellow { background: #febc2e; }
+      .dot-green  { background: #28c840; }
+
+      .term-title {
+        margin-left: auto;
+        margin-right: auto;
+        font-size: 0.72rem;
+        color: var(--text-faint);
+        letter-spacing: 0.04em;
+      }
+
+      .term-body {
+        padding: 1.25rem 1.5rem;
+        min-height: 320px;
+      }
+
+      .term-line { display: block; white-space: pre; }
+      .t-dim    { color: var(--text-dim); }
+      .t-faint  { color: var(--text-faint); }
+      .t-green  { color: var(--green); }
+      .t-amber  { color: var(--amber); }
+      .t-blue   { color: var(--blue); }
+      .t-red    { color: var(--red); }
+      .t-white  { color: #e8f0f8; }
+
+      .cursor {
+        display: inline-block;
+        width: 8px;
+        height: 14px;
+        background: var(--green);
+        vertical-align: middle;
+        animation: blink 1s step-end infinite;
+      }
+
+      /* ── Stats strip ─────────────────────────────────────────────── */
+      .stats-strip {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 2rem 2rem;
+        margin-top: 6rem;
+      }
+
+      .stats-inner {
+        max-width: 860px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .stat-val {
+        font-family: var(--mono);
+        font-size: 1.6rem;
+        font-weight: 500;
+        color: #e8f0f8;
+        letter-spacing: -0.02em;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .pepy-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.3rem;
+      }
+
+      .pepy-badge img { height: 24px; }
+      .pepy-badge span {
+        font-size: 0.72rem;
+        color: var(--text-faint);
+        font-family: var(--mono);
+        letter-spacing: 0.04em;
+      }
+
+      /* ── Problem / Solution ──────────────────────────────────────── */
+      .prose-section {
+        max-width: 860px;
+        margin: 6rem auto;
+        padding: 0 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+      }
+
+      .prose-col h2 {
+        font-size: 0.72rem;
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 1.2rem;
+      }
+
+      .prose-col p {
+        font-size: 1rem;
+        color: var(--text-dim);
+        line-height: 1.8;
+        margin-bottom: 1rem;
+      }
+
+      .prose-col p strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      /* ── Before / After ──────────────────────────────────────────── */
+      .compare-section {
+        max-width: 860px;
+        margin: 0 auto 6rem;
+        padding: 0 2rem;
+      }
+
+      .compare-section > h2 {
+        font-size: 0.72rem;
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 2rem;
+      }
+
+      .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      .compare-panel {
+        background: #080c10;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .compare-panel.after { border-color: var(--green-dim); }
+
+      .compare-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.6rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background: #0c1118;
+      }
+
+      .compare-head span {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--text-dim);
+      }
+
+      .compare-panel.after .compare-head { border-color: var(--green-dim); }
+      .compare-panel.after .compare-head span { color: var(--green); }
+
+      .compare-tag {
+        font-size: 0.65rem;
+        font-family: var(--mono);
+        padding: 2px 6px;
+        border-radius: 3px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .tag-before {
+        background: rgba(224, 92, 92, 0.12);
+        color: var(--red);
+        border: 1px solid rgba(224, 92, 92, 0.25);
+      }
+
+      .tag-after {
+        background: rgba(61, 220, 132, 0.10);
+        color: var(--green);
+        border: 1px solid rgba(61, 220, 132, 0.25);
+      }
+
+      .compare-body {
+        padding: 1rem 1.2rem;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        line-height: 1.75;
+        color: var(--text-dim);
+      }
+
+      .compare-body .ln { color: var(--text-faint); user-select: none; margin-right: 0.75rem; }
+      .compare-body .kw { color: var(--amber); }
+      .compare-body .cm { color: var(--text-faint); font-style: italic; }
+      .compare-body .h1 { color: #e8f0f8; font-weight: 500; }
+      .compare-body .h2 { color: var(--blue); }
+      .compare-body .ok { color: var(--green); }
+      .compare-body .em { color: var(--amber); }
+
+      .compare-footer {
+        padding: 0.5rem 1.2rem 0.75rem;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        color: var(--text-faint);
+        border-top: 1px solid var(--border);
+      }
+
+      .compare-panel.after .compare-footer { border-color: var(--green-dim); }
+
+      /* ── Benchmark table ─────────────────────────────────────────── */
+      .bench-section {
+        max-width: 860px;
+        margin: 0 auto 6rem;
+        padding: 0 2rem;
+      }
+
+      .bench-section > h2 {
+        font-size: 0.72rem;
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 2rem;
+      }
+
+      .bench-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+      }
+
+      .bench-table th {
+        text-align: left;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        padding: 0 1rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        font-weight: 400;
+      }
+
+      .bench-table td {
+        padding: 0.65rem 1rem;
+        color: var(--text-dim);
+        border-bottom: 1px solid rgba(30,45,64,0.5);
+      }
+
+      .bench-table td:first-child { color: var(--text); }
+      .bench-table td:last-child  { color: var(--green); font-weight: 500; }
+
+      .bench-bar-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .bench-bar-bg {
+        flex: 1;
+        height: 4px;
+        background: var(--bg3);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .bench-bar {
+        height: 100%;
+        background: var(--green);
+        border-radius: 2px;
+        opacity: 0.7;
+      }
+
+      /* ── How it works ────────────────────────────────────────────── */
+      .pipeline-section {
+        max-width: 860px;
+        margin: 0 auto 6rem;
+        padding: 0 2rem;
+      }
+
+      .pipeline-section > h2 {
+        font-size: 0.72rem;
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 2rem;
+      }
+
+      .pipeline {
+        display: flex;
+        gap: 0;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+      }
+
+      .pipe-step {
+        flex: 1;
+        min-width: 110px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+        padding: 0 0.5rem;
+      }
+
+      .pipe-step:not(:last-child)::after {
+        content: '→';
+        position: absolute;
+        right: -0.2rem;
+        top: 0.8rem;
+        color: var(--text-faint);
+        font-size: 0.85rem;
+      }
+
+      .pipe-icon {
+        width: 36px; height: 36px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .pipe-name {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--text);
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+      }
+
+      .pipe-desc {
+        font-size: 0.72rem;
+        color: var(--text-faint);
+        line-height: 1.4;
+      }
+
+      /* ── Footer ──────────────────────────────────────────────────── */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .footer-left {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+      }
+
+      .footer-left a {
+        color: var(--text-dim);
+        text-decoration: none;
+      }
+
+      .footer-left a:hover { color: var(--green); }
+
+      .footer-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+
+      .footer-links a {
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        text-decoration: none;
+        transition: color 0.15s;
+      }
+
+      .footer-links a:hover { color: var(--text-dim); }
+
+      /* ── Animations ──────────────────────────────────────────────── */
+      @keyframes fade-up {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0; }
+      }
+
+      /* ── Responsive ──────────────────────────────────────────────── */
+      @media (max-width: 640px) {
+        .prose-section { grid-template-columns: 1fr; gap: 2.5rem; }
+        .compare-grid  { grid-template-columns: 1fr; }
+        .pipeline      { flex-wrap: wrap; }
+        .pipe-step     { flex: 0 0 calc(50% - 1rem); }
+        .pipe-step::after { display: none; }
+        .stats-inner   { flex-direction: column; align-items: flex-start; }
+        .pepy-badge    { align-items: flex-start; }
+        nav            { padding: 0 1rem; }
+        .nav-links     { gap: 1.2rem; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ── Nav ─────────────────────────────────────────────────── -->
+    <nav>
+      <a href="/" class="nav-logo">codectx<span> /</span></a>
+      <ul class="nav-links">
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="/docs" rel="prefetch">Docs</a></li>
+        <li>
+          <a href="https://github.com/hey-granth/codectx" aria-label="GitHub">
+            GitHub
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- ── Hero ────────────────────────────────────────────────── -->
+    <section class="hero">
+      <p class="hero-eyebrow">v0.3.0 · MIT License · Python 3.10+</p>
+
+      <h1>
+        Feed LLMs <em>signal</em>,<br />not noise.
+      </h1>
+
+      <p class="hero-sub">
+        codectx compiles your repository into a structured context file for AI agents —
+        ranking files by dependency graph centrality, compressing to a token budget,
+        and emitting a document an agent can reason from immediately.
+      </p>
+
+      <div>
+        <div class="install-block" id="install-block">
+          <span class="prompt">$</span>
+          <span><span class="cmd">pip install</span> <span class="pkg">codectx</span></span>
+          <button class="copy-btn" id="copy-btn" aria-label="Copy install command">copy</button>
+        </div>
+        <p class="install-alt">or: <code>uv add codectx</code> · <code>pipx install codectx</code></p>
+      </div>
+    </section>
+
+    <!-- ── Terminal animation ───────────────────────────────────── -->
+    <div class="terminal-wrap">
+      <div class="terminal" role="img" aria-label="Terminal showing codectx analyze command">
+        <div class="term-bar">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+          <span class="term-title">~/projects/myapp — bash</span>
+        </div>
+        <div class="term-body" id="term-output" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- ── Stats strip ─────────────────────────────────────────── -->
+    <div class="stats-strip">
+      <div class="stats-inner">
+        <div class="stat">
+          <span class="stat-val">76%</span>
+          <span class="stat-label">avg token reduction</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val">9</span>
+          <span class="stat-label">languages supported</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val">120k</span>
+          <span class="stat-label">default token budget</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val">0.3.0</span>
+          <span class="stat-label">latest version</span>
+        </div>
+        <div class="pepy-badge">
+          <a href="https://pepy.tech/projects/codectx" rel="noopener" aria-label="PyPI download stats">
+            <img
+              src="https://static.pepy.tech/badge/codectx"
+              alt="Total downloads from PyPI"
+              width="120"
+              height="24"
+              loading="lazy"
+            />
+          </a>
+          <span>total PyPI downloads</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Problem / Solution ──────────────────────────────────── -->
+    <div class="prose-section">
+      <div class="prose-col">
+        <h2>The problem</h2>
+        <p>
+          When you dump a repository into an LLM context window, you get files in filesystem
+          order — alphabetical, arbitrary, disconnected. The model sees <strong>tests before
+          the modules they test</strong>, utility helpers before the architecture they support,
+          config files before the code that reads them.
+        </p>
+        <p>
+          Naive context dumps waste the most valuable positions in the context window on
+          noise. Most files in any codebase are <strong>boilerplate, test fixtures, and
+          auto-generated code</strong> — none of which helps an agent understand the system.
+        </p>
+        <p>
+          Arbitrarily truncating at a token limit doesn't help either. You might cut off
+          the core module and keep a lockfile.
+        </p>
+      </div>
+
+      <div class="prose-col">
+        <h2>The fix</h2>
+        <p>
+          codectx builds a <strong>dependency graph</strong> of your repository, then scores
+          every file by its fan-in centrality — how many other files import it. Files that
+          everything depends on rank highest.
+        </p>
+        <p>
+          Git commit frequency, distance from entry points, and (optionally) semantic
+          similarity to your query combine into a composite score. The top 15% of files get
+          <strong>full AST-derived structured summaries</strong>. The next 30% get function
+          signatures. The rest get one-liners.
+        </p>
+        <p>
+          The output is not a source dump. It is a compiled document an agent can navigate
+          from the first token — architecture first, then core modules, then periphery.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Before / After ─────────────────────────────────────── -->
+    <div class="compare-section">
+      <h2>Before vs after</h2>
+      <div class="compare-grid">
+        <!-- Before -->
+        <div class="compare-panel before">
+          <div class="compare-head">
+            <span>cat **/*.py | llm</span>
+            <span class="compare-tag tag-before">naive</span>
+          </div>
+          <div class="compare-body">
+            <span class="ln">1</span><span class="cm"># conftest.py — pytest fixtures</span><br />
+            <span class="ln">2</span><span class="kw">import</span> pytest<br />
+            <span class="ln">3</span><span class="kw">from</span> myapp.db <span class="kw">import</span> engine<br />
+            <span class="ln">4</span><br />
+            <span class="ln">5</span><span class="cm"># setup.py — package config</span><br />
+            <span class="ln">6</span><span class="kw">from</span> setuptools <span class="kw">import</span> setup<br />
+            <span class="ln">7</span>setup(name=<span class="ok">'myapp'</span>, ...)<br />
+            <span class="ln">8</span><br />
+            <span class="ln">9</span><span class="cm"># __init__.py</span><br />
+            <span class="ln">10</span><span class="kw">pass</span><br />
+            <span class="ln">11</span><br />
+            <span class="ln">12</span><span class="cm"># ... 40 more files in random order</span><br />
+            <span class="ln">13</span><span class="cm"># core/engine.py buried at line 4,847</span><br />
+          </div>
+          <div class="compare-footer">≈ 224,000 tokens · exceeds 128k window · no structure</div>
+        </div>
+
+        <!-- After -->
+        <div class="compare-panel after">
+          <div class="compare-head">
+            <span>CONTEXT.md</span>
+            <span class="compare-tag tag-after">codectx</span>
+          </div>
+          <div class="compare-body">
+            <span class="h1">## ARCHITECTURE</span><br />
+            <span class="t-dim">Request processing engine. 3 subsystems.</span><br />
+            <br />
+            <span class="h1">## ENTRY_POINTS</span><br />
+            <span class="h2">### `cli.py`</span> <span class="em">(tier 1, score 0.94)</span><br />
+            <span class="t-dim">Full source — 312 lines</span><br />
+            <br />
+            <span class="h1">## CORE_MODULES</span><br />
+            <span class="h2">### `core/engine.py`</span><br />
+            <span class="ok">Purpose:</span> <span class="t-dim">Main execution engine.</span><br />
+            <span class="ok">Depends on:</span> <span class="t-dim">core.models, cache</span><br />
+            <span class="ok">Functions:</span> process(), shutdown()<br />
+            <br />
+            <span class="t-faint">## DEPENDENCY_GRAPH · RANKED_FILES · PERIPHERY</span><br />
+          </div>
+          <div class="compare-footer" style="color: var(--green);">≈ 28,000 tokens · 87% reduction · structured</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Benchmark ───────────────────────────────────────────── -->
+    <div class="bench-section">
+      <h2>Benchmarks — real repos</h2>
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Naive tokens</th>
+            <th>codectx tokens</th>
+            <th></th>
+            <th>Reduction</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>fastapi</td>
+            <td>224k</td>
+            <td>78k</td>
+            <td><div class="bench-bar-wrap"><div class="bench-bar-bg"><div class="bench-bar" style="width:64.9%"></div></div></div></td>
+            <td>64.9%</td>
+          </tr>
+          <tr>
+            <td>requests</td>
+            <td>41k</td>
+            <td>6k</td>
+            <td><div class="bench-bar-wrap"><div class="bench-bar-bg"><div class="bench-bar" style="width:84.7%"></div></div></div></td>
+            <td>84.7%</td>
+          </tr>
+          <tr>
+            <td>typer</td>
+            <td>80k</td>
+            <td>35k</td>
+            <td><div class="bench-bar-wrap"><div class="bench-bar-bg"><div class="bench-bar" style="width:55.4%"></div></div></div></td>
+            <td>55.4%</td>
+          </tr>
+          <tr>
+            <td>rich</td>
+            <td>354k</td>
+            <td>28k</td>
+            <td><div class="bench-bar-wrap"><div class="bench-bar-bg"><div class="bench-bar" style="width:92%"></div></div></div></td>
+            <td>92%</td>
+          </tr>
+          <tr>
+            <td>httpx</td>
+            <td>63k</td>
+            <td>6k</td>
+            <td><div class="bench-bar-wrap"><div class="bench-bar-bg"><div class="bench-bar" style="width:89.5%"></div></div></div></td>
+            <td>89.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── How it works ────────────────────────────────────────── -->
+    <div class="pipeline-section" id="how-it-works">
+      <h2>Pipeline</h2>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-icon">🚶</div>
+          <div class="pipe-name">Walker</div>
+          <div class="pipe-desc">scan files, apply .gitignore + .ctxignore</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">🌳</div>
+          <div class="pipe-name">Parser</div>
+          <div class="pipe-desc">extract imports & symbols via tree-sitter</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">🕸</div>
+          <div class="pipe-name">Graph</div>
+          <div class="pipe-desc">build dependency graph with rustworkx</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">📊</div>
+          <div class="pipe-name">Ranker</div>
+          <div class="pipe-desc">score by fan-in, git frequency, proximity</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">🗜</div>
+          <div class="pipe-name">Compressor</div>
+          <div class="pipe-desc">assign tiers, enforce token budget</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon">📄</div>
+          <div class="pipe-name">Formatter</div>
+          <div class="pipe-desc">emit structured CONTEXT.md</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Footer ──────────────────────────────────────────────── -->
+    <footer>
+      <div class="footer-left">
+        <a href="https://github.com/hey-granth/codectx">codectx</a>
+        &nbsp;·&nbsp; MIT License &nbsp;·&nbsp; v0.3.0
+      </div>
+      <ul class="footer-links">
+        <li><a href="/docs">Documentation</a></li>
+        <li><a href="https://github.com/hey-granth/codectx">GitHub</a></li>
+        <li><a href="https://pypi.org/project/codectx/" rel="noopener">PyPI</a></li>
+        <li><a href="https://github.com/hey-granth/codectx/issues" rel="noopener">Issues</a></li>
+      </ul>
+    </footer>
+
+    <!-- ── Terminal animation script ───────────────────────────── -->
+    <script>
+      // Typewriter terminal animation
+      // ~50 lines, no dependencies, runs once on page load
+
+      const LINES = [
+        { text: '$ codectx analyze .', cls: 't-white', delay: 60 },
+        { text: '', cls: '', delay: 0 },
+        { text: '  Discovering files...', cls: 't-dim', delay: 20 },
+        { text: '  Found 47 files', cls: 't-dim', delay: 20 },
+        { text: '', cls: '', delay: 0 },
+        { text: '  Building dependency graph...', cls: 't-dim', delay: 20 },
+        { text: '  Graph: 47 nodes · 89 edges', cls: 't-dim', delay: 20 },
+        { text: '', cls: '', delay: 0 },
+        { text: '  Scoring files...', cls: 't-dim', delay: 20 },
+        { text: '', cls: '', delay: 0 },
+        { text: '  Tier 1  [████████████] core/engine.py        score 0.94', cls: 't-green', delay: 18 },
+        { text: '  Tier 1  [████████████] cli.py                score 0.91', cls: 't-green', delay: 18 },
+        { text: '  Tier 1  [████████░░░░] core/models.py        score 0.78', cls: 't-green', delay: 18 },
+        { text: '  Tier 2  [██████░░░░░░] utils/cache.py        score 0.61', cls: 't-blue', delay: 18 },
+        { text: '  Tier 2  [█████░░░░░░░] utils/retry.py        score 0.55', cls: 't-blue', delay: 18 },
+        { text: '  Tier 3  [███░░░░░░░░░] tests/test_cache.py   score 0.29', cls: 't-dim', delay: 18 },
+        { text: '  Tier 3  [██░░░░░░░░░░] scripts/seed.py       score 0.18', cls: 't-dim', delay: 18 },
+        { text: '', cls: '', delay: 0 },
+        { text: '  Compressing to 120,000 token budget...', cls: 't-dim', delay: 20 },
+        { text: '  Original:  87,420 tokens (source only)', cls: 't-dim', delay: 20 },
+        { text: '  Context:   14,831 tokens', cls: 't-dim', delay: 20 },
+        { text: '', cls: '', delay: 0 },
+        { text: '  ✓ CONTEXT.md written  (83% reduction · 1.2s)', cls: 't-green', delay: 20 },
+        { text: '', cls: '', delay: 0 },
+        { text: '$', cls: 't-white', delay: 0, cursor: true },
+      ];
+
+      const CHAR_DELAY  = 22;   // ms per character for the command line
+      const LINE_PAUSE  = 120;  // ms pause between output lines
+      const INIT_DELAY  = 900;  // ms before animation starts
+
+      const container = document.getElementById('term-output');
+      if (!container) throw new Error('term-output not found');
+
+      function sleep(ms) {
+        return new Promise(r => setTimeout(r, ms));
+      }
+
+      async function typeLine(text, cls, charDelay) {
+        const span = document.createElement('span');
+        span.className = 'term-line ' + (cls || '');
+        container.appendChild(span);
+
+        if (charDelay > 0) {
+          for (const ch of text) {
+            span.textContent += ch;
+            await sleep(charDelay);
+          }
+        } else {
+          span.textContent = text;
+        }
+        return span;
+      }
+
+      async function runAnimation() {
+        await sleep(INIT_DELAY);
+
+        for (let i = 0; i < LINES.length; i++) {
+          const { text, cls, delay, cursor } = LINES[i];
+
+          // Show cursor on last prompt line
+          if (cursor) {
+            const span = document.createElement('span');
+            span.className = 'term-line t-white';
+            span.textContent = '$ ';
+            const cur = document.createElement('span');
+            cur.className = 'cursor';
+            span.appendChild(cur);
+            container.appendChild(span);
+            break;
+          }
+
+          // Type command line character-by-character, others instantly
+          const isCommand = i === 0;
+          await typeLine(text, cls, isCommand ? CHAR_DELAY : 0);
+          await sleep(LINE_PAUSE);
+        }
+      }
+
+      runAnimation();
+
+      // Copy-to-clipboard
+      const copyBtn = document.getElementById('copy-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText('pip install codectx');
+            copyBtn.textContent = 'copied!';
+            copyBtn.classList.add('copied');
+            setTimeout(() => {
+              copyBtn.textContent = 'copy';
+              copyBtn.classList.remove('copied');
+            }, 2000);
+          } catch {
+            copyBtn.textContent = 'copy';
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
