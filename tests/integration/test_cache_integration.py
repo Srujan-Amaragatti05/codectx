@@ -191,7 +191,6 @@ class TestCacheIntegration:
             repo2 = tmpdir_path / "repo2"
             repo2.mkdir()
 
-
             cache_root1 = get_cache_root(str(repo1))
             cache_root2 = get_cache_root(str(repo2))
 

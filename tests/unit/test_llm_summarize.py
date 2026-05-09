@@ -13,6 +13,7 @@ try:
     import openai
     import anthropic
     import httpx
+
     LLM_DEPS_AVAILABLE = True
 except ImportError:
     LLM_DEPS_AVAILABLE = False

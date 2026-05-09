@@ -29,12 +29,12 @@ The output is not a source dump. Core files get AST-derived structured summaries
 Tested against five well-known Python repos. Naive baseline counts all source files excluding tests, docs, and examples — the same file set codectx analyzes.
 
 | Repo | Naive tokens | codectx tokens | Reduction |
-|------|-------------|----------------|-----------|
-| fastapi | 224k | 89k | 60% |
-| requests | 41k | 7k | 83% |
-| typer | 80k | 36k | 54% |
-| rich | 354k | 28k | 92% |
-| httpx | 64k | 6k | 91% |
+|------|--------------|----------------|-----------|
+| fastapi | 224k         | 78k            | 64.9%     |
+| requests | 41k          | 6k             | 84.7%     |
+| typer | 80k          | 35k            | 55.4%     |
+| rich | 354k         | 28k            | 92%       |
+| httpx | 63k          | 6k             | 89.5%     |
 
 **Average reduction: 76%.** Every repo fits within a 128k context window. Naive baseline exceeds it for fastapi and rich.
 
